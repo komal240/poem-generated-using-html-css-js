@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Poem Generator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #0f1724, #1e293b);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(15, 23, 36, 0.95);
+      padding: 30px 40px;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 28px;
+      background: linear-gradient(90deg, #7c3aed, #4ade80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #0b1220;
+      color: #e6eef8;
+      font-size: 16px;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    input:focus {
+      border: 1px solid #7c3aed;
+      box-shadow: 0 0 10px rgba(124, 58, 237, 0.4);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 0;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #7c3aed, #4ade80);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background: linear-gradient(90deg, #6b21a8, #22c55e);
+      transform: scale(1.05);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .output {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 16px;
+      border-radius: 10px;
+      min-height: 120px;
+      font-size: 16px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-y: auto;
+    }
+
+    /* Scrollbar style */
+    .output::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .output::-webkit-scrollbar-thumb {
+      background: #7c3aed;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>AI Poem Generator</h2>
+    <input type="text" id="topic" placeholder="Enter topic, e.g. My Notebook" />
+    <button id="generate">Generate Poem</button>
+    <div class="output" id="output">Your poem will appear here.</div>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generate");
+    const topicInput = document.getElementById("topic");
+    const outputDiv = document.getElementById("output");
+
+    async function generatePoem() {
+      const topic = topicInput.value.trim();
+      if(!topic){
+        outputDiv.textContent = "Please enter a topic.";
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Generating…";
+      outputDiv.textContent = "";
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/generate", {  
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({"title":topic })
+        });
+
+        if(!response.ok){
+          outputDiv.textContent = `Error ${response.status}: ${await response.text()}`;
+          return;
+        }
+
+        const data = await response.json(); 
+        outputDiv.textContent = data.summery || "No poem returned.";
+      } catch(err) {
+        outputDiv.textContent = "Network error: " + err.message;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate Poem";
+      }
+    }
+
+    generateBtn.addEventListener("click", generatePoem);
+   
+  </script>
+</body>
+</html>
